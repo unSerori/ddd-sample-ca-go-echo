@@ -31,3 +31,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+memo.md
+todo.md
+
+.env
+.env.*
+!.env*example
