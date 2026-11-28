@@ -1,0 +1,235 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: "3"
+
+vars:
+  COMPOSE_PJ_NAME_DEV: "fullstacksbx-dev"
+  COMPOSE_DEV: "docker compose -f compose.yaml -f compose.dev.yaml"
+  COMPOSE_DEVC: "docker compose -f compose.yaml -f compose.dev.yaml -f .devcontainer/fullstack/compose.devcontainer.yaml"
+  VSCODE_SERVER_VOL: "{{.COMPOSE_PJ_NAME_DEV}}_vscode-server"
+  # DB_DATA_VOL:
+
+tasks:
+  default:
+    desc: "Show available tasks."
+    cmds:
+      - task --list
+    silent: true
+
+  # 初期設定
+
+  # クローン後の初期設定
+  setup:
+    desc: "Initial setup. Run this cmd after cloning."
+    cmds:
+      - task: setup:check
+      - task: setup:env
+      - task: setup:hooks
+
+  # ツールチェック
+  setup:check:
+    desc: "Check required and recommended tools."
+    platforms: [linux, darwin] # windowsはwsl2 or git bash必須
+    cmds:
+      - sh ./.scripts/check-tools.sh
+
+  # .envコピー
+  setup:env:
+    desc: "Copy .env.example to .env (skip if already exists)."
+    platforms: [linux, darwin] # windowsはwsl2 or git bash必須
+    cmds:
+      - |
+        if [ -f .env ]; then
+          echo ".env already exists. Skipping."
+        else
+          cp .env.example .env
+          echo ".env created. Edit value before starting."
+        fi
+    silent: true
+
+  # hooks
+  setup:hooks:
+    desc: "Configuring hooks."
+    # cmds:
+    #   -
+    silent: true
+
+  # 開発途中
+
+  # マイグレーション適用
+  db:migrate:
+    desc: "Run DB migrates."
+    # cmds:
+    #   -
+    silent: true
+
+  # マイグレーション戻す
+  db:migrate:down:
+    desc: "Rollback DB migrates."
+    # cmds:
+    #   -
+    silent: true
+
+  # マイグレーションの状態確認
+  db:migrate:status:
+    desc: "Show migrates status."
+    # cmds:
+    #   -
+    silent: true
+
+  # Docker 全般
+
+  # ホストのリソースが必要な操作volumes（compose up）は、ホストで実行する必要がある。
+  # 1. `Terminal: Create New Integrated Terminal (Local)`でコンテナ内に留まりつつホストターミナルを直接開く。（パスは移動する必要がある）。
+  # 2. `Reopen Folder Locally`でホストに戻る。
+  # その必要があるコマンドは`desc`の頭に[HOST]をつけている。
+  # 具体的には、[up, build, down]を実行するコマンド。
+
+  # 再構築
+  docker:rebuild:
+    desc: "[HOST] Rebuild service images without cache and restart containers."
+    cmds:
+      - task: docker:down
+      - "{{.COMPOSE_DEV}} build --no-cache"
+      - task: docker:up
+
+  # 削除
+  docker:down:
+    desc: "[HOST] Stop containers."
+    cmds:
+      - "{{.COMPOSE_DEVC}} down --remove-orphans --timeout 15"
+
+  # 起動
+  docker:up:
+    desc: "[HOST] Start dev containers."
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d --build"
+
+  # 停止
+  docker:pause:
+    desc: "Pause containers."
+    cmds:
+      - "{{.COMPOSE_DEV}} pause"
+
+  # 再開
+  docker:resume:
+    desc: "Resume containers."
+    cmds:
+      - "{{.COMPOSE_DEV}} unpause"
+
+  # 再起動
+  docker:reboot:
+    desc: "Restart containers."
+    cmds:
+      - "{{.COMPOSE_DEV}} restart"
+
+  # ボリューム削除
+  docker:rm-volumes:
+    desc: "[HOST] Remove all volumes.（keep image）"
+    prompt: "This will delete all volumes. Continue?"
+    cmds:
+      - "{{.COMPOSE_DEVC}} down -v"
+      - "{{.COMPOSE_DEV}} up -d"
+
+  # DBデータ削除
+  docker:rm-db-data:
+    desc: "[HOST] Remove database volume."
+    prompt: "This will delete all database data. Continue?"
+    # cmds:
+    #   - "{{.COMPOSE_DEV}} stop {{.DATABASE_SERVICE}}"
+    #   - docker volume rm {{.DB_DATA_VOL}}
+    #   - "{{.COMPOSE_DEV}} up -d {{.DATABASE_SERVICE}}"
+
+  # vscode-server削除
+  docker:rm-vscode-server:
+    desc: "[HOST] Remove vscode-server volume. Reinstalls extensions on next start."
+    cmds:
+      - "{{.COMPOSE_DEVC}} down"
+      - docker volume rm {{.VSCODE_SERVER_VOL}}
+      - "{{.COMPOSE_DEV}} up -d"
+
+  # 全破壊
+  docker:destroy:
+    desc: "[HOST] Remove containers with volumes, and images."
+    prompt: "This will delete all volumes. Continue?"
+    cmds:
+      - "{{.COMPOSE_DEVC}} down --rmi local --volumes"
+
+  # Docker コンテナの操作
+
+  # コンテナに入る
+  docker:exec:
+    desc: "Exec into a container. Usage: task docker:exec SRV=<service_name> [SH=sh]"
+    requires:
+      vars: [SRV]
+    vars:
+      SH: '{{default "sh" .SH}}'
+    cmds:
+      - "{{.COMPOSE_DEV}} exec {{.SRV}} {{.SH}}"
+
+  # コンテナのログ確認（直近）
+  docker:logs:
+    desc: "Show container logs. Usage: task docker:logs SRV=<service_name>"
+    requires:
+      vars: [SRV]
+    cmds:
+      - "{{.COMPOSE_DEV}} logs {{.SRV}}"
+
+  # コンテナのログ確認（追跡）
+  docker:logs:follow:
+    desc: "Follow container logs. Usage: task docker:logs:follow SRV=<service_name>"
+    requires:
+      vars: [SRV]
+    cmds:
+      - "{{.COMPOSE_DEV}} logs -f {{.SRV}}"
+
+  # Docker クリーンナップ
+
+  # 未使用イメージ削除
+  docker:prune:images:
+    desc: "Remove all unused images."
+    prompt: "This will delete unused images. Continue?"
+    cmds:
+      - docker image prune -a
+
+  # 未使用コンテナ削除
+  docker:prune:containers:
+    desc: "Remove all unused containers."
+    prompt: "This will delete unused container. Continue?"
+
+    cmds:
+      - docker container prune -f
+
+  # 未使用ボリューム削除
+  docker:prune:volumes:
+    desc: "Remove all unused volumes."
+    prompt: "This will delete unused volumes. Continue?"
+    cmds:
+      - docker volume prune -f
+
+  # 未使用ネットワーク削除
+  docker:prune:networks:
+    desc: "Remove all unused networks."
+    prompt: "This will delete unused networks. Continue?"
+    cmds:
+      - docker network prune -f
+
+  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム, キャッシュ]の削除（ダングリング）
+  docker:prune:dangling:
+    desc: "Remove all unused images, containers, networks, volumes."
+    prompt: "This will delete unused images, containers, networks, volumes. Continue?"
+    cmds:
+      - docker system prune
+
+  # キャッシュのみ削除
+  docker:prune:cache:
+    desc: "Remove build cache."
+    cmds:
+      - docker builder prune -f
+
+  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム, キャッシュ]+名前付きボリューム削除
+  docker:prune:all:
+    desc: "Remove all unused images, containers, networks, volumes, and build cache."
+    prompt: "This will delete unused images, containers, networks, volumes, and build cache. Continue?"
+    cmds:
+      - docker system prune -a --volumes

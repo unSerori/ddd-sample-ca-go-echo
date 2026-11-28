@@ -1,0 +1,60 @@
+{
+    // スキーマ
+    "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
+    // 設定
+    "name": "Fullstack Dev",
+    "dockerComposeFile": [
+        "../../compose.yaml",
+        "../../compose.dev.yaml",
+        "./compose.devcontainer.yaml"
+    ],
+    "service": "devcontainer",
+    "shutdownAction": "none",
+    "workspaceFolder": "/workspaces",
+    // 追加設定
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                // 共通
+                "artdiniz.quitcontrol-vscode", // cmd + qで終了させない
+                "christian-kohler.path-intellisense", // パス補完
+                "usernamehw.errorlens", // エラーをインライン。
+                "waderyan.gitblame", // 変更履歴をインライン。
+                "bierner.markdown-mermaid", // マーメイド。
+                "bpruitt-goddard.mermaid-markdown-syntax-highlighting", // マーメイドをハイライト。
+                "davidanson.vscode-markdownlint", // Markdownのリンタ。
+                "yzane.markdown-pdf", // MarkdownをPDF表示。
+                "yzhang.markdown-all-in-one", // マークダウン。
+                "redhat.vscode-yaml", // Yaml
+                "tamasfe.even-better-toml", // Toml
+                "mikestead.dotenv", // envファイルのシンタックスハイライト
+                "ms-azuretools.vscode-docker", // Docker
+                "humao.rest-client", // httpの簡易テスト。
+
+                STACK: // ＜スタックのサービス（srv）名＞
+                STACK: ＜言語をサポートしている拡張機能を中心にスタックに必要な拡張のID＞ // ＜説明＞
+            ]
+        }
+    },
+    "containerEnv": {
+        // 非rootでスタック側のコンテナを動かすためにリソースのパスと環境変数を変更する場合、共有ボリュームのマウントパスだけでなく環境変数も上書きする必要がある
+    },
+    "remoteUser": "app",
+    // ライフサイクルスクリプト
+    // "postCreateCommand": "",
+    // ツール
+    "features": {
+        // ツールセット
+        "ghcr.io/devcontainers/features/common-utils:2": {},
+        "ghcr.io/devcontainers-extra/features/apt-packages": {
+            "packages": "iputils-ping"
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+
+        // DooD, インフラ・クラウド系CLIなど。
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+
+        // LSPが依存する実行環境達
+        STACK: LSPが依存する実行環境のID
+    }
+}
