@@ -1,1 +1,14 @@
 name: ddd-sample-ca-go-echo-prod
+
+services:
+  backend:
+    build:
+      target: production
+    restart: unless-stopped
+    ports:
+      - "${PORT:-1323}:1323"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: "512M"

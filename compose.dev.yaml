@@ -1,1 +1,17 @@
 name: ddd-sample-ca-go-echo-dev
+
+services:
+  backend:
+    build:
+      target: development
+      args:
+        HOST_UID: '${HOST_UID:?"HOST_UID is required. Please run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build"}'
+        HOST_GID: '${HOST_GID:?"HOST_GID is required. Please run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build"}'
+    ports:
+      - "${PORT:-1323}:1323"
+    volumes:
+      - "./backend/:/app"
+      - "backend-go-pkg-mod:/home/app/go/pkg/mod"
+
+volumes:
+  backend-go-pkg-mod:
