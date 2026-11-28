@@ -32,7 +32,10 @@
                 "humao.rest-client", // httpの簡易テスト。
 
                 // go
-                "golang.go" // Go
+                "golang.go", // Go
+
+                // jsonnet
+                "Grafana.vscode-jsonnet" // jsonnet
             ]
         }
     },
@@ -58,6 +61,9 @@
         // LSPが依存する実行環境達
         "ghcr.io/devcontainers/features/go:1": {
           "version": "latest"
-        }
+        },
+
+        // その他
+        "ghcr.io/olivierlemasle/devcontainers-features/jsonnet:1": {}
     }
 }
