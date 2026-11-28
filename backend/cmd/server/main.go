@@ -2,6 +2,8 @@
 package main
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/labstack/echo/v5"
@@ -9,6 +11,12 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatalf("server run error: %v", err) // 内部でExit(1)呼ばれる
+	}
+}
+
+func run() error {
 	e := echo.New()
 
 	e.Use(middleware.RequestLogger())
@@ -19,6 +27,8 @@ func main() {
 	})
 
 	if err := e.Start(":1323"); err != nil {
-		e.Logger.Error("failed to start server", "error", err)
+		return fmt.Errorf("failed to start server: %w", err)
 	}
+
+	return nil
 }
