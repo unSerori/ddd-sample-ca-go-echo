@@ -1,0 +1,42 @@
+# 共通
+
+# 秘密情報
+.secrets/
+
+# 環境変数
+.env
+.env.*
+!.env*example
+
+# 環境ごとのもの
+__MACOSX/
+.DS_Store
+._*
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+*:Zone.Identifier
+[Dd]esktop.ini
+Thumbs.db
+ehthumbs.db
+*.lnk
+
+# ツール由来のもの
+*.swp
+*.swo
+*~
+nohup.out
+
+# 個別
+
+# 開発用ツール
+.air.toml
+.golangci.yml
+
+# テスト
+# *_test.go
+# testdata/
+
+# ビルド成果物
+tmp/

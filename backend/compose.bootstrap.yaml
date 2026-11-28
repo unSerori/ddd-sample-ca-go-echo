@@ -1,0 +1,13 @@
+name: ddd-sample-ca-go-echo-bootstrap
+
+services:
+  app:
+    image: golang:1.27-bookworm
+    working_dir: /app
+    user: '${HOST_UID:?"HOST_UID is required. Please run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose -f compose.bootstrap.yaml run --rm app ..."}:${HOST_GID:?"HOST_GID is required. Please run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose -f compose.bootstrap.yaml run --rm app ..."}'
+    command: ["sleep", "infinity"]
+    environment:
+      GOPATH: /tmp/go
+      GOCACHE: /tmp/go-cache
+    volumes:
+      - "./:/app"
