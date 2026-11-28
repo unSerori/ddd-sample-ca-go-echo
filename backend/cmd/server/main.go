@@ -4,11 +4,10 @@ package main
 import (
 	"fmt"
 	"log"
-	"net/http"
 
 	"github.com/labstack/echo/v5"
-	"github.com/labstack/echo/v5/middleware"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/router"
 )
 
 func main() {
@@ -24,13 +23,12 @@ func run() error {
 		return fmt.Errorf("failed to load config: %w", err)
 	}
 
+	// フレームワークの実体作成
 	e := echo.New()
 
-	e.Use(middleware.RequestLogger())
-	e.Use(middleware.Recover())
-
-	e.GET("/", func(c *echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]string{"message": "Hello, World!"})
+	// ルーティング
+	router.Register(e, router.Handlers{
+		//
 	})
 
 	if err := e.Start(cfg.Addr); err != nil {
