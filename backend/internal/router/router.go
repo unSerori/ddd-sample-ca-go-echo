@@ -3,13 +3,14 @@
 package router
 
 import (
-	"net/http"
-
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/health"
 )
 
-type Handlers struct{}
+type Handlers struct {
+	Health *health.Handler
+}
 
 func Register(e *echo.Echo, h Handlers) {
 	e.Use(middleware.RequestLogger())
@@ -19,7 +20,5 @@ func Register(e *echo.Echo, h Handlers) {
 }
 
 func routing(e *echo.Echo, h Handlers) {
-	e.GET("/", func(c *echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]string{"message": "Hello, World!"})
-	})
+	e.GET("/", h.Health.HelloWorld)
 }
