@@ -118,6 +118,29 @@ tasks:
     #   -
     silent: true
 
+  # 品質
+
+  # 静的解析
+  lint:
+    desc: "Run static analysis."
+    dir: backend
+    cmds:
+      - golangci-lint run
+
+  # フォーマット
+  fmt:
+    desc: "Format code."
+    dir: backend
+    cmds:
+      - golangci-lint fmt
+
+  # # テスト
+  # test:
+  #   desc: "Run tests."
+  #   dir: backend
+  #   cmds:
+  #     -
+
   # Docker 全般
 
   # ホストのリソースが必要な操作volumes（compose up）は、ホストで実行する必要がある。

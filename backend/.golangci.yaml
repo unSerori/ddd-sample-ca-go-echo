@@ -1,0 +1,23 @@
+# See the dedicated "version" documentation section.
+version: "2"
+linters:
+  default: none
+  enable:
+    # default
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    # others
+    - bodyclose # httpレスポンスのBody閉じ忘れ
+    - noctx # contextなしのhttpリクエスト
+    - errorlint # errors.Is/Asや%wの使い方
+    - gocritic # バグやパフォーマンスの落とし穴を広く検出
+    - nolintlint # 理由なしの`//nolint`の検出
+    - revive # golint後継の定番スタイルチェック
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
