@@ -7,6 +7,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/container"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/router"
 )
 
@@ -22,6 +23,17 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
 	}
+
+	// DIコンテナ
+	c, err := container.New(cfg)
+	if err != nil {
+		return fmt.Errorf("failed to build container: %w", err)
+	}
+	defer func() {
+		if err := c.Close(); err != nil {
+			log.Printf("failed to close di container: %v", err)
+		}
+	}()
 
 	// フレームワークの実体作成
 	e := echo.New()
