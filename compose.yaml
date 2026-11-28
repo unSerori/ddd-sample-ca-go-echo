@@ -1,5 +1,16 @@
 services:
+  # Infrastructure
+
+  # Backend
+
   backend:
     build:
       context: "./backend/"
       dockerfile: Dockerfile
+    # depends_on:
+    #   database:
+    #     condition: service_healthy
+
+  # Frontend
+
+  # Entrypoint

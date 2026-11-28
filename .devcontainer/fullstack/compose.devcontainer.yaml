@@ -14,8 +14,8 @@ services:
       - "./:/workspaces"
       - "vscode-server:/home/app/.vscode-server"
       # 以下、各種コンテナで利用する名前付きボリュームをdevcontainer srv側に共有
-      STACK: - "＜名前付きボリューム:マウント＞"
-    networks: [ dev-net ]
+      - "backend-go-pkg-mod:/home/app/go/pkg/mod"
+    networks: [dev-net]
 
 volumes:
   vscode-server:

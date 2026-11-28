@@ -12,6 +12,10 @@ services:
     volumes:
       - "./backend/:/app"
       - "backend-go-pkg-mod:/home/app/go/pkg/mod"
+    networks: [dev-net]
 
 volumes:
   backend-go-pkg-mod:
+
+networks:
+  dev-net:

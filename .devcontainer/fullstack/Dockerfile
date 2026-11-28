@@ -52,8 +52,8 @@ USER ${HOST_UID}
 
 # マウント時のrootによる自動作成によって権限不足になる問題を解消するため、
 # コンテナにマウントするディレクトリのうちイメージ内にまだ存在しないものをあらかじめ作成する。
-STACK: compose.devcontainer.yamlでマウントする対象のディレクトリがイメージ内に存在しない場合、以下のmkdirの引数として追加する。なお、改行するため`\`が末尾に必要
 RUN mkdir -p \
+    home/app/go/pkg/mod \
     /home/app/.vscode-server
 
 CMD ["sleep", "infinity"]
