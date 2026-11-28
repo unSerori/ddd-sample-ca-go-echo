@@ -1,0 +1,4 @@
+{
+    "$schema": "vscode://schemas/settings/folder",
+    "editor.formatOnSave": true,
+}

@@ -32,6 +32,8 @@ ehthumbs.db
 *.swo
 *~
 nohup.out
+.vscode/*
+!settings.example.json
 
 # githubでのリポジトリ初期化時のファイル
 
