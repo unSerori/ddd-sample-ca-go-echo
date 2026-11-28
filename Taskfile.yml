@@ -69,6 +69,32 @@ tasks:
     cmds:
       - jsonnet .devcontainer/fullstack/merge_personal_devcontainer.jsonnet -o .devcontainer/personal/devcontainer.json
 
+  # jsonnetの全体テスト
+  jsonnet:merge:test:
+    desc: "Test mergePatchExt with both normal and error cases."
+    cmds:
+      - task: jsonnet:merge:test:normal
+      - task: jsonnet:merge:test:error
+
+  # jsonnetの正常系テスト
+  jsonnet:merge:test:normal:
+    desc: "Test that mergePatchExt returns the expected output for valid inputs."
+    preconditions:
+      - sh: jsonnet --version
+        msg: "jsonnet is not installed. Install it to run the tests."
+    cmds:
+      - jsonnet .devcontainer/fullstack/mergePatchExt.test.jsonnet
+
+  # jsonnetの異常系テスト
+  jsonnet:merge:test:error:
+    desc: "Test that mergePatchExt fails with the expected error msg for invalid inputs."
+    dir: .devcontainer/fullstack
+    preconditions:
+      - sh: jsonnet --version
+        msg: "jsonnet is not installed. Install it to run the tests."
+    cmds:
+      - sh mergePatchExt.test.error-cases.sh
+
   # 開発途中
 
   # マイグレーション適用
