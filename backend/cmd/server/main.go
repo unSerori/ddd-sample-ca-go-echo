@@ -44,7 +44,7 @@ func run() error {
 
 	// ルーティング
 	router.Register(e, router.Handlers{
-		//
+		Health: c.Health,
 	})
 
 	// 起動準備（シグナルを受け取れるコンテキストを作成）

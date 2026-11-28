@@ -24,4 +24,5 @@ func routing(e *echo.Echo, h Handlers) {
 
 	health := e.Group("/health")
 	health.GET("/live", h.Health.Live)
+	health.GET("/ready", h.Health.Ready)
 }
