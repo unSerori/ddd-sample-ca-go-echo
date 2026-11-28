@@ -3,7 +3,7 @@
 version: "3"
 
 vars:
-  COMPOSE_PJ_NAME_DEV: "fullstacksbx-dev"
+  COMPOSE_PJ_NAME_DEV: "ddd-sample-ca-go-echo-dev"
   COMPOSE_DEV: "docker compose -f compose.yaml -f compose.dev.yaml"
   COMPOSE_DEVC: "docker compose -f compose.yaml -f compose.dev.yaml -f .devcontainer/fullstack/compose.devcontainer.yaml"
   VSCODE_SERVER_VOL: "{{.COMPOSE_PJ_NAME_DEV}}_vscode-server"
@@ -53,6 +53,21 @@ tasks:
     # cmds:
     #   -
     silent: true
+
+  # 定義した個人設定をdevcontainerに反映するための設定ファイルのマージ
+
+  # 実行
+  devcontainer:merge:
+    desc: "Merge your personal config with the tracked devcontainer.json to generate the file used to launch the devcontainer."
+    preconditions:
+      - sh: jsonnet --version
+        msg: "jsonnet is nto installed. Install it, or merge the files manually."
+      - sh: test -f .devcontainer/personal/devcontainer.personal.json
+        msg: >-
+          .devcontainer/personal/devcontainer.personal.json was not found.
+          Create it and write your personal settings in it.
+    cmds:
+      - jsonnet .devcontainer/fullstack/merge_personal_devcontainer.jsonnet -o .devcontainer/personal/devcontainer.json
 
   # 開発途中
 
