@@ -2,8 +2,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/labstack/echo/v5"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
@@ -43,7 +47,19 @@ func run() error {
 		//
 	})
 
-	if err := e.Start(cfg.Addr); err != nil {
+	// 起動準備（シグナルを受け取れるコンテキストを作成）
+	ctx, stop := signal.NotifyContext(context.Background(),
+		// `Ctrl + C`と`終了要求（Dockerやk8sが投げる）`
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+	defer stop()
+
+	// 起動
+	sc := echo.StartConfig{
+		Address: cfg.Addr,
+	}
+	if err := sc.Start(ctx, e); err != nil {
 		return fmt.Errorf("failed to start server: %w", err)
 	}
 
