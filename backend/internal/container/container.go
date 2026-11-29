@@ -40,7 +40,8 @@ type Container struct {
 	closers *closers
 }
 
-func New(cfg *config.Config) (_ *Container, err error) {
+// TODO: 将来的に共通インフラ生成時に使うcfgは、現状使っていないのでブランク識別子で一時的に捨てる
+func New(_ *config.Config) (_ *Container, err error) {
 	cls := &closers{}
 	defer func() {
 		if err != nil {
