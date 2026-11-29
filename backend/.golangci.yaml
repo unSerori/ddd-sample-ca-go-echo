@@ -16,10 +16,33 @@ linters:
     - gocritic # バグやパフォーマンスの落とし穴を広く検出
     - nolintlint # 理由なしの`//nolint`の検出
     - revive # golint後継の定番スタイルチェック
-    - exhaustruct # 構造体初期化時のフィールドの初期化を検出
+    - exhaustruct_v5 # 構造体初期化時のフィールドの初期化を検出
+
+  settings:
+    exhaustruct_v5:
+      explicit-mode: true # 明示的にすることで、enforce-patternsのみを操作対象にする。（なければ外部まで見に行く。）
+      enforce-patterns:
+        - '^github\.com/unSerori/ddd-sample-ca-go-echo/internal/.*'
+
+      # 例外について、指定方法の使い分け。
+      # 1. コメント（基本）: 理由を当該箇所に記述できる。
+      #   - フィールドや型単位: `//exhaustruct:optional`
+      #   - リテラル単位の除外: `//exhaustruct:ignore`
+      # 2. ignore-patterns: 自分で書き換えられない生成されたコードなどを捜査から丸ごと外す。
+      # 3. optional-patterns: 命名規則で対象の型を一括で任意にでき、その上で必須を戻せる。（ただし、明示性が失われ意図も不明瞭になりやすいため、1を利用する方が良い。）
+
+      # ignore-patterns: # 対象を除外
+      #   - ''
+      # optional-patterns: # 対象を任意にする（その上でフィールド単位で設定できる）
+      #   - ''
+
   exclusions:
     presets:
       - comments
+    rules:
+      - path: '_test\.go'
+        linters:
+          - exhaustruct_v5
 
 formatters:
   enable:
