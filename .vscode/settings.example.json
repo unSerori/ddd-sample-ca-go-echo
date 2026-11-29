@@ -1,4 +1,20 @@
 {
     "$schema": "vscode://schemas/settings/folder",
+    // 全体
     "editor.formatOnSave": true,
+    // golangci-lint
+    "go.lintTool": "golangci-lint",
+    "go.lintOnSave": "package", // 開いて編集・保存したものしか対象にならないため、全体の警告はProblemsに出ないため、最初はCLIで確認してあれば修正、作業中はProblemsを確認する。（.code-workspaceを使えばルートパスを固定できるので解決はする。）
+    "go.lintFlags": [
+        "--path-mode=abs"
+        // "--fast-only" // CIと合わせて開発体験を高めるか、開発時のスムーズさを取るか、のトレードオフ
+    ],
+    "go.formatTool": "custom",
+    "go.alternateTools": {
+        "customFormatter": "golangci-lint"
+    },
+    "go.formatFlags": [
+        "fmt",
+        "--stdin"
+    ]
 }

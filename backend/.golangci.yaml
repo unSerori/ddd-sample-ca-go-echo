@@ -16,6 +16,10 @@ linters:
     - gocritic # バグやパフォーマンスの落とし穴を広く検出
     - nolintlint # 理由なしの`//nolint`の検出
     - revive # golint後継の定番スタイルチェック
+    - exhaustruct # 構造体初期化時のフィールドの初期化を検出
+  exclusions:
+    presets:
+      - comments
 
 formatters:
   enable:
