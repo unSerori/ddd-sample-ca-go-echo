@@ -36,6 +36,10 @@ linters:
       # optional-patterns: # 対象を任意にする（その上でフィールド単位で設定できる）
       #   - ''
 
+    nolintlint:
+      require-explanation: true # 理由
+      require-specific: true #  種類
+
   exclusions:
     presets:
       - comments
