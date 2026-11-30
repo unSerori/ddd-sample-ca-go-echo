@@ -20,6 +20,14 @@ linters:
     - funcorder # モジュール内のリソースの記述順序
 
   settings:
+    gocritic:
+      enabled-checks:
+        - typeDefFirst # メソッドがその構造体定義より前にないこと
+
+    nolintlint:
+      require-explanation: true # 理由
+      require-specific: true #  種類
+
     exhaustruct_v5:
       explicit-mode: true # 明示的にすることで、enforce-patternsのみを操作対象にする。（なければ外部まで見に行く。）
       enforce-patterns:
@@ -37,18 +45,10 @@ linters:
       # optional-patterns: # 対象を任意にする（その上でフィールド単位で設定できる）
       #   - ''
 
-    nolintlint:
-      require-explanation: true # 理由
-      require-specific: true #  種類
-
     funcorder:
       constructor: true # 構造体, **コンストラクタ**,  メソッドの順
       struct-method: true # 公開メソッド, 非公開メソッドの順
       alphabetical: false # 論理的なまとまりを優先するために、名前順は強制しない
-
-    gocritic:
-      enabled-checks:
-        - typeDefFirst # メソッドがその構造体定義より前にないこと
 
   exclusions:
     presets:
