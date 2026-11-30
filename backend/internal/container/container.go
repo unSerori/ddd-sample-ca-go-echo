@@ -20,7 +20,7 @@ type closers struct {
 	cls []func() error
 }
 
-func (c *closers) add(cl func() error) {
+func (c *closers) add(cl func() error) { //nolint:unused // TODO: 追加する破棄処理が現状ないため未使用
 	c.cls = append(c.cls, cl)
 }
 
