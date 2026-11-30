@@ -17,6 +17,7 @@ linters:
     - nolintlint # 理由なしの`//nolint`の検出
     - revive # golint後継の定番スタイルチェック
     - exhaustruct_v5 # 構造体初期化時のフィールドの初期化を検出
+    - funcorder # モジュール内のリソースの記述順序
 
   settings:
     exhaustruct_v5:
@@ -28,7 +29,7 @@ linters:
       # 1. コメント（基本）: 理由を当該箇所に記述できる。
       #   - フィールドや型単位: `//exhaustruct:optional`
       #   - リテラル単位の除外: `//exhaustruct:ignore`
-      # 2. ignore-patterns: 自分で書き換えられない生成されたコードなどを捜査から丸ごと外す。
+      # 2. ignore-patterns: 自分で書き換えられない生成されたコードなどを検査対象から丸ごと外す。
       # 3. optional-patterns: 命名規則で対象の型を一括で任意にでき、その上で必須を戻せる。（ただし、明示性が失われ意図も不明瞭になりやすいため、1を利用する方が良い。）
 
       # ignore-patterns: # 対象を除外
@@ -39,6 +40,15 @@ linters:
     nolintlint:
       require-explanation: true # 理由
       require-specific: true #  種類
+
+    funcorder:
+      constructor: true # 構造体, **コンストラクタ**,  メソッドの順
+      struct-method: true # 公開メソッド, 非公開メソッドの順
+      alphabetical: false # 論理的なまとまりを優先するために、名前順は強制しない
+
+    gocritic:
+      enabled-checks:
+        - typeDefFirst # メソッドがその構造体定義より前にないこと
 
   exclusions:
     presets:
