@@ -74,6 +74,7 @@ flowchart LR
   - 以降VSCodeでの[Dev Containers拡張](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)を前提とする。
   - また、VSCode拡張経由でCLI版Dev Containersを導入する場合は、コマンドパレットで`Dev Containers: Install devcontainer CLI`する。
 - Dockerコンテナが扱える仮想化プラットフォーム: DockerやOrbStackなど。
+- Prettier: 各種ドキュメント系の整形。（Dev Contaienrs上なら意識しなくて良い、ホストならNode.jsが必要かつ`npm ci`を叩く。）
 - （推奨）[Taskfile](https://taskfile.dev/docs/installation): タスクランナー、なくても`Taskfile.yml`上の定義を見れば作業できる。
 - （推奨）[SSH Agent](../docs/ssh-agent.md): コンテナ内でホストの秘密鍵を使ってgit操作するためのもの、あると操作感がホストの時と同じになる。
 - （推奨）[go-jsonnet](../docs/リポジトリに対する個人設定の扱い.md#マージ): リポジトリ用の設定（コミット管理）と個人用の設定を適用して起動設定を作るためのマージ作業に使うコマンド、リポ設定のみで開発またはDev Containersを使わないなら不要。
