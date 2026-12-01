@@ -51,10 +51,10 @@
     "GOMODCACHE": "/home/app/go/pkg/mod" // 実際にスタックコンテナと共有するパスで、設定を上書き
   },
   "remoteUser": "app",
-  // // ライフサイクルスクリプト
-  // "postCreateCommand": {
-  //     "prettier": "npm ci"
-  // },
+  // ライフサイクルスクリプト
+  "postCreateCommand": {
+    "prettier": "npm ci"
+  },
   // ツール
   "features": {
     // ツールセット
