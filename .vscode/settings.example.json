@@ -16,5 +16,9 @@
     "go.formatFlags": [
         "fmt",
         "--stdin"
-    ]
+    ],
+    // ドキュメント系
+    "[markdown][json][jsonc][yaml]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
 }

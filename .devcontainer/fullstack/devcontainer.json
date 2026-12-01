@@ -33,10 +33,18 @@
 
                 // go
                 "golang.go", // Go
-
                 // jsonnet
-                "Grafana.vscode-jsonnet" // jsonnet
-            ]
+                "Grafana.vscode-jsonnet", // jsonnet
+                // prettier
+                "esbenp.prettier-vscode",
+                // editorconfig
+                "EditorConfig.EditorConfig"
+            ],
+            "settings": {
+                "[markdown][json][jsonc][yaml]": {
+                    "editor.defaultFormatter": "esbenp.prettier-vscode"
+                }
+            }
         }
     },
     "containerEnv": {
@@ -44,8 +52,12 @@
         "GOMODCACHE": "/home/app/go/pkg/mod" // 実際にスタックコンテナと共有するパスで、設定を上書き
     },
     "remoteUser": "app",
-    // ライフサイクルスクリプト
-    // "postCreateCommand": "",
+
+    // // ライフサイクルスクリプト
+    // "postCreateCommand": {
+    //     "prettier": "npm ci"
+    // },
+
     // ツール
     "features": {
         // ツールセット
@@ -60,10 +72,13 @@
 
         // LSPが依存する実行環境達
         "ghcr.io/devcontainers/features/go:1": {
-          "version": "latest"
+            "version": "latest"
         },
 
         // その他
-        "ghcr.io/olivierlemasle/devcontainers-features/jsonnet:1": {}
+        "ghcr.io/olivierlemasle/devcontainers-features/jsonnet:1": {},
+        "ghcr.io/devcontainers/features/node:2": {
+            "version": "lts"
+        } // prettier用
     }
 }
