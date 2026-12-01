@@ -3,6 +3,9 @@ memo.md
 todo.md
 .devcontainer/personal/
 
+# prettier
+node_modules/
+
 # 共通
 
 # 秘密情報
