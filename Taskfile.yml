@@ -8,6 +8,7 @@ vars:
   COMPOSE_DEVC: "docker compose -f compose.yaml -f compose.dev.yaml -f .devcontainer/fullstack/compose.devcontainer.yaml"
   VSCODE_SERVER_VOL: "{{.COMPOSE_PJ_NAME_DEV}}_vscode-server"
   # DB_DATA_VOL:
+  PRETTIER_GLOB: "**/*.{md,json,jsonc,yml,yaml}"
 
 tasks:
   default:
@@ -120,19 +121,51 @@ tasks:
 
   # 品質
 
-  # 静的解析
+  # 全体の解析
   lint:
-    desc: "Run static analysis."
+    desc: "Run all check."
+    cmds:
+      - task: lint:go
+      - task: lint:prettier
+
+  # 全体のフォーマット
+  fmt:
+    desc: "Format all."
+    cmds:
+      - task: fmt:go
+      - task: fmt:prettier
+
+  # Goの静的解析
+  lint:go:
+    desc: "Run static analysis for Go."
     dir: backend
     cmds:
       - golangci-lint run
 
-  # フォーマット
-  fmt:
+  # Goのフォーマット
+  fmt:go:
     desc: "Format code."
     dir: backend
     cmds:
       - golangci-lint fmt
+
+  # Prettierの書式検査
+  lint:prettier:
+    desc: "Run format check for md, json, yaml"
+    preconditions:
+      - sh: test -d node_modules/prettier/
+        msg: "Prettier is not installed. Run `npm ci`."
+    cmds:
+      - npx prettier --check "{{.PRETTIER_GLOB}}"
+
+  # Prettierのフォーマット
+  fmt:prettier:
+    desc: "Format md, json, yaml files."
+    preconditions:
+      - sh: test -d node_modules/prettier/
+        msg: "Prettier is not installed. Run `task setup:`" # TODO:
+    cmds:
+      - npx prettier --write "{{.PRETTIER_GLOB}}"
 
   # # テスト
   # test:
