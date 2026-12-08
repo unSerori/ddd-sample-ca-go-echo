@@ -86,6 +86,15 @@ Windowsの場合はgit-bashを使うか適宜読み替える。
 
 #### リポジトリ調整
 
+> [!IMPORTANT]
+> WindowsでAirのホットリロードを使うには、以下のどちらかを行う必要がある。
+> 理由はWindows上のディレクトリのバインドマウントではファイル変更が検知されないから。
+>
+> - リポジトリをWSL2のファイルシステム上（`~/`配下など）に配置する。
+> - `.env`の`AIR_POLL`を`true`にする。
+>
+> 後者はポーリングのためCPU負荷が上がるため、できれば前者が良い。
+
 ```bash
 # 取得
 git clone git@github.com:re-kousei-s/ddd-sample-ca-go-echo.git

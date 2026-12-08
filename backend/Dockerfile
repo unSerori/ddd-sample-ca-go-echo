@@ -67,7 +67,7 @@ RUN go mod download
 # 2345: delve
 EXPOSE 2345 1323
 
-CMD ["air"]
+CMD [ "sh", "-c", "if [ \"${AIR_POLL}\" = \"true\" ]; then exec air --build.poll true; else exec air; fi" ]
 
 # デプロイ用 ================
 

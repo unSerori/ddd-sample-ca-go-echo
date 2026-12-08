@@ -9,6 +9,8 @@ services:
         HOST_GID: '${HOST_GID:?"HOST_GID is required. Please run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build"}'
     ports:
       - "${PORT:-1323}:1323"
+    environment:
+      AIR_POLL: "${AIR_POLL:-false}"
     volumes:
       - "./backend/:/app"
       - "backend-go-pkg-mod:/home/app/go/pkg/mod"
