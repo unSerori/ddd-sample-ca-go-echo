@@ -73,7 +73,7 @@ local mergePatchExt(target, patch, concatPaths=[], onNull='delete', failOnTypeMi
 
 mergePatchExt
 
-// 以下の使用は想定はされるものの、現状は不要と判断
+// 以下の仕様は想定はされるものの、現状は不要と判断
 
 // キー名に`.`を含む: エスケープが必要
 // パスについて、冒頭から末尾までの一致: 仕組みが必要
