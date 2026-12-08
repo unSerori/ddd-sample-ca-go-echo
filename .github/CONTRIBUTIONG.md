@@ -88,8 +88,8 @@ Windowsの場合はgit-bashを使うか適宜読み替える。
 
 ```bash
 # 取得
-git clone git@github.com:re-kousei-s/e-sharp-backend.git
-cd e-sharp-backend
+git clone git@github.com:re-kousei-s/ddd-sample-ca-go-echo.git
+cd ddd-sample-ca-go-echo
 
 # 環境変数設定
 cp .env.example .env
@@ -107,10 +107,14 @@ cp .env.example .env
 #### 動作確認
 
 ```bash
+# devcontainer内
+curl http://backend:<BACKEND_PORT>/health/live
+
+# ホスト
 curl http://localhost:<BACKEND_PORT>/health/live
 ```
 
-またはブラウザで`localhost:<BACKEND_PORT>health/live`にアクセス。
+さらに、ブラウザで`localhost:<BACKEND_PORT>health/live`にアクセス。
 
 ### よく使うコマンド
 
