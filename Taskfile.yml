@@ -126,14 +126,14 @@ tasks:
     desc: "Run all check."
     cmds:
       - task: lint:go
-      - task: lint:prettier
+      - task: lint:docs
 
   # 全体のフォーマット
   fmt:
     desc: "Format all."
     cmds:
       - task: fmt:go
-      - task: fmt:prettier
+      - task: fmt:docs
 
   # Goの静的解析
   lint:go:
@@ -149,18 +149,35 @@ tasks:
     cmds:
       - golangci-lint fmt
 
-  # Prettierの書式検査
-  lint:prettier:
-    desc: "Run format check for md, json, yaml"
+  # ドキュメントの書式検査
+  lint:docs:
+    desc: "Run format check for focs (md, json, yaml) files."
+    cmds:
+      - task: lint:docs:style
+      - task: lint:docs:link
+
+  # スタイル
+  lint:docs:style:
+    internal: true
     preconditions:
       - sh: test -d node_modules/prettier/
         msg: "Prettier is not installed. Run `npm ci`."
     cmds:
       - npx prettier --check "{{.PRETTIER_GLOB}}"
+  # リンク
+  lint:docs:link:
+    internal: true
+    preconditions:
+      - sh: test -d node_modules/remark-cli
+        msg: "Remark is not installed. Run `npm ci`."
+      - sh: test -d node_modules/remark-validate-links/
+        msg: "remark-validate-links plugin is not installed. Run `npm ci`."
+    cmds:
+      - npx remark --use remark-validate-links --quiet ./README.md ./docs/ ./.github/ # --frail
 
-  # Prettierのフォーマット
-  fmt:prettier:
-    desc: "Format md, json, yaml files."
+  # ドキュメントのフォーマット
+  fmt:docs:
+    desc: "Format docs (md, json, yaml) files."
     preconditions:
       - sh: test -d node_modules/prettier/
         msg: "Prettier is not installed. Run `npm ci`"

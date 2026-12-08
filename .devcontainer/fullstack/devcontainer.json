@@ -53,7 +53,7 @@
   "remoteUser": "app",
   // ライフサイクルスクリプト
   "postCreateCommand": {
-    "prettier": "npm ci"
+    "npm_tools": "npm ci"
   },
   // ツール
   "features": {
