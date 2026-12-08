@@ -62,7 +62,7 @@ tasks:
     desc: "Merge your personal config with the tracked devcontainer.json to generate the file used to launch the devcontainer."
     preconditions:
       - sh: jsonnet --version
-        msg: "jsonnet is nto installed. Install it, or merge the files manually."
+        msg: "jsonnet is not installed. Install it, or merge the files manually."
       - sh: test -f .devcontainer/personal/devcontainer.personal.json
         msg: >-
           .devcontainer/personal/devcontainer.personal.json was not found.
@@ -137,7 +137,7 @@ tasks:
 
   # Goの静的解析
   lint:go:
-    desc: "Run static analysis for Go."
+    desc: "Run static analysis for code."
     dir: backend
     cmds:
       - golangci-lint run
@@ -151,7 +151,7 @@ tasks:
 
   # ドキュメントの書式検査
   lint:docs:
-    desc: "Run format check for focs (md, json, yaml) files."
+    desc: "Run format check for docs (md, json, yaml) files."
     cmds:
       - task: lint:docs:style
       - task: lint:docs:link
@@ -164,6 +164,7 @@ tasks:
         msg: "Prettier is not installed. Run `npm ci`."
     cmds:
       - npx prettier --check "{{.PRETTIER_GLOB}}"
+
   # リンク
   lint:docs:link:
     internal: true
@@ -193,53 +194,87 @@ tasks:
 
   # Docker 全般
 
-  # ホストのリソースが必要な操作volumes（compose up）は、ホストで実行する必要がある。
-  # 1. `Terminal: Create New Integrated Terminal (Local)`でコンテナ内に留まりつつホストターミナルを直接開く。（パスは移動する必要がある）。
-  # 2. `Reopen Folder Locally`でホストに戻る。
+  # 「ホストのリソースが必要な操作があり失敗するもの」や「自分自身を壊して成功しないもの」は、ホストで実行する必要がある。
   # その必要があるコマンドは`desc`の頭に[HOST]をつけている。
-  # 具体的には、[up, build, down]を実行するコマンド。
+  #
+  # その場合は以下どれかの手順を使う。
+  #
+  # - `Reopen Folder Locally`でホストに戻る。
+  # - `Terminal: Create New Integrated Terminal (Local)`でコンテナ内に留まりつつホストターミナルを直接開く。（ツールのパスを通したり、パスを移動したりする必要がある場合がある。）
 
-  # 再構築
-  docker:rebuild:
-    desc: "[HOST] Rebuild service images without cache and restart containers."
-    cmds:
-      - task: docker:down
-      - "{{.COMPOSE_DEV}} build --no-cache"
-      - task: docker:up
+  # devcontainerコンテナに関して。
+  # ホストのdockerコマンドでビルドすると、devcontainer.jsonで設定しているfeaturesなどがレイヤーに焼き込まれない。
+  # そのため、各種タスクにおいて、ビルド処理を行うものに関しては`{{.COMPOSE_DEVC}}`ではなく`{{.COMPOSE_DEV}}`を使い、
+  # devcontainerのビルドはDev Containerおよびその拡張機能（`>Dev Containers: Reopen in Container`, `>Dev Containers: Rebuild and Reopen in Container`）に任せる。
+  # ともなって、ビルド以外（compose.yaml更新時の再作成）なども、devcontainerに関しては同上の対応。
 
-  # 削除
-  docker:down:
-    desc: "[HOST] Stop containers."
-    cmds:
-      - "{{.COMPOSE_DEVC}} down --remove-orphans --timeout 15"
-
-  # 起動
+  # 起動（何もないところから作る）
   docker:up:
-    desc: "[HOST] Start dev containers."
+    desc: "[HOST] Build, create and start dev containers."
     cmds:
       - "{{.COMPOSE_DEV}} up -d --build"
 
-  # 停止
-  docker:pause:
-    desc: "Pause containers."
+  # 削除
+  docker:down:
+    desc: "[HOST] Remove containers."
     cmds:
-      - "{{.COMPOSE_DEV}} pause"
+      - "{{.COMPOSE_DEVC}} down --remove-orphans --timeout 15"
+
+  # 一時停止
+  docker:pause:
+    desc: "[HOST] Pause containers."
+    cmds:
+      - "{{.COMPOSE_DEVC}} pause"
 
   # 再開
   docker:resume:
     desc: "Resume containers."
     cmds:
-      - "{{.COMPOSE_DEV}} unpause"
+      - "{{.COMPOSE_DEVC}} unpause"
 
-  # 再起動
-  docker:reboot:
-    desc: "Restart containers."
+  # 停止
+  docker:stop:
+    desc: "[HOST] Stop containers."
     cmds:
-      - "{{.COMPOSE_DEV}} restart"
+      - "{{.COMPOSE_DEVC}} stop"
+
+  # 起動
+  docker:start:
+    desc: "Start containers, must be created already."
+    cmds:
+      - "{{.COMPOSE_DEVC}} start"
+
+  # 再起動（コンテナの再起動。）: コンテナプロセスを再起動したいとき。
+  docker:reboot:
+    desc: "[HOST] Restart containers."
+    cmds:
+      - "{{.COMPOSE_DEVC}} restart" # stop & start
+
+  # 再作成（コンテナを作成し直し&起動する。）: compose.yamlや.envを変更したとき。
+  docker:recreate:
+    desc: "[HOST] Recreate containers, apply .env changes."
+    cmds:
+      - "{{.COMPOSE_DEV}} up -d --force-recreate" # rm + create + start
+
+  # 再構築（イメージをキャッシュありでビルドし直し、作成&起動する。）: Dockerファイルを変えたとき。
+  docker:rebuild:
+    desc: "[HOST] Rebuild service images and recreate containers."
+    cmds:
+      - task: docker:down
+      - "{{.COMPOSE_DEV}} build"
+      - task: docker:up
+
+  # 再構築（イメージをキャッシュなしでビルドし直し、作成&起動する。）
+  docker:rebuild-no-cache:
+    desc: "[HOST] Rebuild service images without cache and recreate containers."
+    cmds:
+      - task: docker:down
+      - "{{.COMPOSE_DEV}} build --no-cache"
+      - task: docker:up
 
   # ボリューム削除
   docker:rm-volumes:
-    desc: "[HOST] Remove all volumes.（keep image）"
+    desc: "[HOST] Remove all volumes. (keep image)"
     prompt: "This will delete all volumes. Continue?"
     cmds:
       - "{{.COMPOSE_DEVC}} down -v"
@@ -250,7 +285,7 @@ tasks:
     desc: "[HOST] Remove database volume."
     prompt: "This will delete all database data. Continue?"
     # cmds:
-    #   - "{{.COMPOSE_DEV}} stop {{.DATABASE_SERVICE}}"
+    #   - "{{.COMPOSE_DEVC}} stop {{.DATABASE_SERVICE}}"
     #   - docker volume rm {{.DB_DATA_VOL}}
     #   - "{{.COMPOSE_DEV}} up -d {{.DATABASE_SERVICE}}"
 
@@ -279,7 +314,7 @@ tasks:
     vars:
       SH: '{{default "sh" .SH}}'
     cmds:
-      - "{{.COMPOSE_DEV}} exec {{.SRV}} {{.SH}}"
+      - "{{.COMPOSE_DEVC}} exec {{.SRV}} {{.SH}}"
 
   # コンテナのログ確認（直近）
   docker:logs:
@@ -287,7 +322,7 @@ tasks:
     requires:
       vars: [SRV]
     cmds:
-      - "{{.COMPOSE_DEV}} logs {{.SRV}}"
+      - "{{.COMPOSE_DEVC}} logs {{.SRV}}"
 
   # コンテナのログ確認（追跡）
   docker:logs:follow:
@@ -295,31 +330,30 @@ tasks:
     requires:
       vars: [SRV]
     cmds:
-      - "{{.COMPOSE_DEV}} logs -f {{.SRV}}"
+      - "{{.COMPOSE_DEVC}} logs -f {{.SRV}}"
 
   # Docker クリーンナップ
 
-  # 未使用イメージ削除
+  # 未使用イメージ削除（タグなし=ダングリングを含み、すべての未使用）
   docker:prune:images:
     desc: "Remove all unused images."
     prompt: "This will delete unused images. Continue?"
     cmds:
       - docker image prune -a
 
-  # 未使用コンテナ削除
-  docker:prune:containers:
-    desc: "Remove all unused containers."
-    prompt: "This will delete unused container. Continue?"
-
-    cmds:
-      - docker container prune -f
-
-  # 未使用ボリューム削除
-  docker:prune:volumes:
-    desc: "Remove all unused volumes."
-    prompt: "This will delete unused volumes. Continue?"
+  # 未使用ボリューム（匿名のみ）削除
+  docker:prune:volumes-without-named-volumes:
+    desc: "Remove unused anonymous volumes."
+    prompt: "This will delete unused anonymous volumes. Continue?"
     cmds:
       - docker volume prune -f
+
+  # 未使用ボリューム（名前付きボリュームを含む）削除
+  docker:prune:volumes:
+    desc: "Remove all unused volumes."
+    prompt: "This will delete all unused volumes. Continue?"
+    cmds:
+      - docker volume prune -a -f # 名前の付きのみにしたい場合は`~ -a -f --filter "label!=com.docker.volume.anonymous"`など。
 
   # 未使用ネットワーク削除
   docker:prune:networks:
@@ -328,12 +362,12 @@ tasks:
     cmds:
       - docker network prune -f
 
-  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム, キャッシュ]の削除（ダングリング）
-  docker:prune:dangling:
-    desc: "Remove all unused images, containers, networks, volumes."
-    prompt: "This will delete unused images, containers, networks, volumes. Continue?"
+  # 停止コンテナ削除
+  docker:prune:containers:
+    desc: "Remove all stopped containers."
+    prompt: "This will delete stopped containers. Continue?"
     cmds:
-      - docker system prune
+      - docker container prune -f
 
   # キャッシュのみ削除
   docker:prune:cache:
@@ -341,9 +375,17 @@ tasks:
     cmds:
       - docker builder prune -f
 
-  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム, キャッシュ]+名前付きボリューム削除
-  docker:prune:all:
-    desc: "Remove all unused images, containers, networks, volumes, and build cache."
-    prompt: "This will delete unused images, containers, networks, volumes, and build cache. Continue?"
+  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム（匿名のみ）, キャッシュ]の削除
+  docker:prune:all:without-named-volumes:
+    desc: "Remove unused images, networks, and anonymous volumes, plus build cache and stopped containers."
+    prompt: "This will delete unused images, networks, and anonymous volumes, plus build cache and stopped containers. Continue?"
     cmds:
       - docker system prune -a --volumes
+
+  # 未使用[イメージ, コンテナ, ネットワーク, ボリューム（名前付きボリュームを含む）, キャッシュ]の削除
+  docker:prune:all:
+    desc: "Remove all unused images, networks, and volumes, plus build cache and stopped containers."
+    prompt: "This will delete unused images, networks, and volumes, plus build cache and stopped containers. Continue?"
+    cmds:
+      - docker system prune -a --volumes
+      - docker volume prune -a -f
