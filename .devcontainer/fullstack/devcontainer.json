@@ -2,7 +2,7 @@
   // スキーマ
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
   // 設定
-  "name": "Fullstack Dev",
+  "name": "ddd-sample-ca-go-echo - Fullstack",
   "dockerComposeFile": [
     "../../compose.yaml",
     "../../compose.dev.yaml",
