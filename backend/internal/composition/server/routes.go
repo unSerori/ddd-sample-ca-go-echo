@@ -1,11 +1,11 @@
 // エンドポイントとして公開するものをここで登録
 // 公開したいハンドラを作成した場合、それをHandlersに追加し、routing()で登録する。
-package router
+package server
 
 import (
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/unSerori/ddd-sample-ca-go-echo/internal/health"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/platform/health"
 )
 
 type Handlers struct {

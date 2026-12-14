@@ -1,13 +1,13 @@
 // DIコンテナ
 // 各層の依存を一箇所で注入する。
 // ハンドラが増えた場合、それをContainerに追加し、ハンドラが依存するものをNewで渡す。
-package container
+package server
 
 import (
 	"errors"
 
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
-	"github.com/unSerori/ddd-sample-ca-go-echo/internal/health"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/platform/health"
 )
 
 // Newでは最後に構造体をインスタンス化するため、それとは別にあらかじめ破棄処理を入れる場所を用意する。

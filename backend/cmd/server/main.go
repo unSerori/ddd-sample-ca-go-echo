@@ -10,9 +10,8 @@ import (
 	"syscall"
 
 	"github.com/labstack/echo/v5"
+	"github.com/unSerori/ddd-sample-ca-go-echo/internal/composition/server"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
-	"github.com/unSerori/ddd-sample-ca-go-echo/internal/container"
-	"github.com/unSerori/ddd-sample-ca-go-echo/internal/router"
 )
 
 func main() {
@@ -29,7 +28,7 @@ func run() error {
 	}
 
 	// DIコンテナ
-	c, err := container.New(cfg)
+	c, err := server.New(cfg)
 	if err != nil {
 		return fmt.Errorf("failed to build container: %w", err)
 	}
@@ -43,7 +42,7 @@ func run() error {
 	e := echo.New()
 
 	// ルーティング
-	router.Register(e, router.Handlers{
+	server.Register(e, server.Handlers{
 		Health: c.Health,
 	})
 
