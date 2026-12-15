@@ -185,12 +185,12 @@ tasks:
     cmds:
       - npx prettier --write --list-different "{{.PRETTIER_GLOB}}"
 
-  # # テスト
-  # test:
-  #   desc: "Run tests."
-  #   dir: backend
-  #   cmds:
-  #     -
+  # テスト
+  test:
+    desc: "Run tests."
+    dir: backend
+    cmds:
+      - go test ./...
 
   # Docker 全般
 
