@@ -15,7 +15,7 @@ type closers struct {
 }
 
 // 処理の追加登録
-func (c *closers) add(cl func() error) { //nolint:unused // TODO: 追加する破棄処理が現状ないため未使用
+func (c *closers) add(cl func() error) {
 	c.cls = append(c.cls, cl)
 }
 
