@@ -72,7 +72,7 @@ ECサイトを選んだ理由は以下。（ポジティブな理由であり、
 
 各種ドキュメントへのエントリポイントとしてリンクを示す。
 
-- [開発環境構築やルール](./.github/CONTRIBUTIONG.md)
+- [開発環境構築やルール](./.github/CONTRIBUTING.md)
 - [戦略的設計の成果物](./docs/design/README.md#全体)
 - [実装段階でのBCごとのメモ](./docs/design/README.md#bcごと)
 
