@@ -1,5 +1,5 @@
-// エンドポイントとして公開するものをここで登録
-// 公開したいハンドラを作成した場合、それをHandlersに追加し、routing()で登録する。
+// 各BCのルーティングを呼び出し、全体のルーティング登録を行う。
+
 package server
 
 import (
@@ -8,19 +8,17 @@ import (
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/platform/health"
 )
 
-type Handlers struct {
-	Health *health.Handler
-}
-
-func Register(e *echo.Echo, h Handlers) {
+func registerRoutes(e *echo.Echo, h *health.Handler, mods *modules) {
 	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
 
-	routing(e, h)
+	routing(e, h, mods)
 }
 
-func routing(e *echo.Echo, h Handlers) {
-	health := e.Group("/health")
-	health.GET("/live", h.Health.Live)
-	health.GET("/ready", h.Health.Ready)
+func routing(e *echo.Echo, h *health.Handler, _ *modules) {
+	hg := e.Group("/health")
+	hg.GET("/live", h.Live)
+	hg.GET("/ready", h.Ready)
+
+	// TODO: ここに各BCのものを追加。
 }

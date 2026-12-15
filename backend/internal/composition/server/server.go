@@ -1,47 +1,35 @@
-// DIコンテナ
-// 各層の依存を一箇所で注入する。
-// ハンドラが増えた場合、それをContainerに追加し、ハンドラが依存するものをNewで渡す。
+// アプリ本体。
+
+// サーバアプリケーションのComposition Root
 package server
 
 import (
+	"context"
 	"errors"
+	"fmt"
 
+	"github.com/labstack/echo/v5"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/config"
 	"github.com/unSerori/ddd-sample-ca-go-echo/internal/platform/health"
 )
 
-// Newでは最後に構造体をインスタンス化するため、それとは別にあらかじめ破棄処理を入れる場所を用意する。
-// これがないと、Newが失敗してまだContainerが未作成の段階で破棄する時に困る。
-//
-// この構造体は、共通インフラの作成に付随する破棄処理を適宜追加するための入れ物のため、初期化時のフィールド省略前提。
-//
-//exhaustruct:optional
-type closers struct {
-	cls []func() error
-}
+// コンポジションルートの成果物であり、アプリケーション自体。
+// 設定、App自体が管理するフレームワーク群、破棄処理を持つ。
+// フレームワークはhttpServer, grpcServer,,,のように持つ。
+type App struct {
+	// 設定
+	cfg *config.Config
 
-func (c *closers) add(cl func() error) { //nolint:unused // TODO: 追加する破棄処理が現状ないため未使用
-	c.cls = append(c.cls, cl)
-}
+	// フレームワーク
 
-func (c *closers) closeAll() error {
-	var errs []error
-	for i := len(c.cls) - 1; i >= 0; i-- { // 依存している側から破棄
-		errs = append(errs, c.cls[i]())
-	}
+	// HTTP Server
+	httpServer *echo.Echo
 
-	return errors.Join(errs...) // 各破棄処理のエラーをまとめて返す
-}
-
-// 各ハンドラと破棄処理を持たせる
-type Container struct {
-	Health *health.Handler
-
+	// 破棄処理
 	closers *closers
 }
 
-// TODO: 将来的に共通インフラ生成時に使うcfgは、現状使っていないのでブランク識別子で一時的に捨てる
-func New(_ *config.Config) (_ *Container, err error) {
+func NewApp(cfg *config.Config) (_ *App, err error) {
 	cls := &closers{}
 	defer func() {
 		if err != nil {
@@ -49,23 +37,44 @@ func New(_ *config.Config) (_ *Container, err error) {
 		}
 	}()
 
-	// 共通インフラ（作成してcls.add()でcl登録）
-	// TODO: DBなど。
+	// 共通インフラ作成
+	pf, err := newPlatform(cfg, cls)
+	if err != nil {
+		return nil, err // 作成時のエラーもdeferで回収する。
+	}
 
-	// 各種BCやそのハンドラごとのDI
+	// BCたちのDI
+	mods := newModules(pf)
 
-	// 全体
+	// BC以外（全体のもの）
 	healthHandler := health.NewHandler() // 確認すべき依存が増えたら、ここで疎通処理（target）を渡す // TODO: 直近だと、DBが増えたらここ更新
 
-	// TODO: ここに各種BCごとのハンドラとそのDIを追加
+	// フレームワークの実体作成
+	e := echo.New()
 
-	return &Container{
-		Health: healthHandler,
+	// ルーティング
+	registerRoutes(e, healthHandler, mods)
 
-		closers: cls,
+	// 起動設定
+
+	return &App{
+		cfg:        cfg,
+		httpServer: e,
+		closers:    cls,
 	}, nil
 }
 
-func (c *Container) Close() error {
-	return c.closers.closeAll()
+func (a *App) Run(ctx context.Context) error {
+	sc := echo.StartConfig{
+		Address: a.cfg.Addr,
+	}
+	if err := sc.Start(ctx, a.httpServer); err != nil {
+		return fmt.Errorf("failed to start server: %w", err)
+	}
+
+	return nil
+}
+
+func (a *App) Close() error {
+	return a.closers.closeAll()
 }
